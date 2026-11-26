@@ -10,6 +10,9 @@ using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using System.Security.Cryptography;
+using System.Text;
+using System.Threading;
 using System.Xml;
 using System.Xml.Schema;
 using System.Xml.Serialization;
@@ -77,11 +80,54 @@ namespace GoogleTestAdapter.Scheduling
             IDictionary<string, List<TestResult>> groupedTestcases = GroupTestResultsByExecutable(testResults);
             foreach (string executable in groupedTestcases.Keys)
             {
-                lock (Lock)
+                WithFileLock(GetDurationsFile(executable), () => UpdateTestDurations(executable, groupedTestcases[executable]));
+            }
+        }
+
+        private static readonly TimeSpan FileLockTimeout = TimeSpan.FromSeconds(30);
+
+        /// <summary>
+        /// The durations file of an executable might be read and updated by several processes at once (e.g. test hosts
+        /// running in parallel), which would lose the durations written by one of them, so the file is locked across
+        /// processes (if the lock can not be acquired in time, the file is accessed anyway).
+        /// </summary>
+        private static void WithFileLock(string durationsFile, Action action)
+        {
+            using (var mutex = new Mutex(false, GetMutexName(durationsFile)))
+            {
+                bool acquired;
+                try
                 {
-                    // TODO lock on file base
-                    UpdateTestDurations(executable, groupedTestcases[executable]);
+                    acquired = mutex.WaitOne(FileLockTimeout);
                 }
+                catch (AbandonedMutexException)
+                {
+                    // a process holding the lock has died
+                    acquired = true;
+                }
+
+                try
+                {
+                    lock (Lock)
+                    {
+                        action();
+                    }
+                }
+                finally
+                {
+                    if (acquired)
+                        mutex.ReleaseMutex();
+                }
+            }
+        }
+
+        // mutex names must not contain backslashes
+        private static string GetMutexName(string durationsFile)
+        {
+            using (var sha256 = SHA256.Create())
+            {
+                byte[] hash = sha256.ComputeHash(Encoding.UTF8.GetBytes(Path.GetFullPath(durationsFile).ToUpperInvariant()));
+                return @"Local\GoogleTestAdapter.TestDurations." + string.Concat(hash.Select(b => b.ToString("x2")));
             }
         }
 
@@ -90,15 +136,16 @@ namespace GoogleTestAdapter.Scheduling
         {
             var durations = new Dictionary<TestCase, int>();
             string durationsFile = GetDurationsFile(executable);
-            if (!File.Exists(durationsFile))
+
+            GtaTestDurations container = null;
+            WithFileLock(durationsFile, () =>
+            {
+                if (File.Exists(durationsFile))
+                    container = LoadTestDurations(durationsFile);
+            });
+            if (container == null)
             {
                 return durations;
-            }
-
-            GtaTestDurations container;
-            lock (Lock)
-            {
-                container = LoadTestDurations(durationsFile);
             }
 
             IDictionary<string, TestDuration> durationsMap = container.TestDurations.ToDictionary(x => x.Test, x => x);
@@ -156,16 +203,23 @@ namespace GoogleTestAdapter.Scheduling
             settings.ValidationFlags = XmlSchemaValidationFlags.ReportValidationWarnings;
             settings.XmlResolver = null;
             settings.ValidationEventHandler += (object o, ValidationEventArgs e) => throw e.Exception;
-            using (var reader = XmlReader.Create(durationsFile, settings))
+            // durations only improve the scheduling of tests, so failing to read them must not fail the test run:
+            // the file might e.g. be deleted after File.Exists() returned true, or be written by an older GTA or a
+            // process which has been killed
+            try
             {
-                try
+                using (var reader = XmlReader.Create(durationsFile, settings))
                 {
                     return _serializer.Deserialize(reader) as GtaTestDurations;
                 }
-                catch (InvalidOperationException e) when (e.InnerException is XmlSchemaValidationException)
-                {
-                    throw new InvalidTestDurationsException($"Invalid file {durationsFile}. {e.InnerException.Message}", e.InnerException);
-                }
+            }
+            catch (InvalidOperationException e) when (e.InnerException is XmlSchemaValidationException)
+            {
+                throw new InvalidTestDurationsException($"Invalid file {durationsFile}. {e.InnerException.Message}", e.InnerException);
+            }
+            catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is XmlException || e is InvalidOperationException)
+            {
+                throw new InvalidTestDurationsException($"Could not read file {durationsFile}. {e.Message}", e);
             }
         }
 

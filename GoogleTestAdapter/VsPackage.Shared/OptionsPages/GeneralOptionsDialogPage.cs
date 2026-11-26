@@ -3,6 +3,7 @@
 using GoogleTestAdapter.Settings;
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
+using System.Runtime.InteropServices;
 using GoogleTestAdapter.Common;
 using Microsoft.VisualStudio.Shell;
 
@@ -10,6 +11,9 @@ namespace GoogleTestAdapter.VsPackage.OptionsPages
 {
 
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
+    [ComVisible(true)]
+    // the page's GUID would otherwise depend on the assembly's version; the Unified Settings manifest refers to it
+    [Guid("44a7492e-544f-4308-a4ed-81a0d614e17e")]
     public class GeneralOptionsDialogPage : NotifyingDialogPage
     {
         #region Output
@@ -17,6 +21,7 @@ namespace GoogleTestAdapter.VsPackage.OptionsPages
         [Category(SettingsWrapper.CategoryOutputName)]
         [DisplayName(SettingsWrapper.OptionPrintTestOutput)]
         [Description(SettingsWrapper.OptionPrintTestOutputDescription)]
+        [UnifiedSetting("googleTestAdapter.general.output.printTestOutput")]
         public bool PrintTestOutput
         {
             get => _printTestOutput;
@@ -27,6 +32,7 @@ namespace GoogleTestAdapter.VsPackage.OptionsPages
         [Category(SettingsWrapper.CategoryOutputName)]
         [DisplayName(SettingsWrapper.OptionOutputMode)]
         [Description(SettingsWrapper.OptionOutputModeDescription)]
+        [UnifiedSetting("googleTestAdapter.general.output.outputMode")]
         public OutputMode OutputMode
         {
             get => _outputMode;
@@ -38,6 +44,7 @@ namespace GoogleTestAdapter.VsPackage.OptionsPages
         [DisplayName(SettingsWrapper.OptionTimestampOutput)]
         [Description(SettingsWrapper.OptionTimestampOutputDescription)]
         [PropertyPageTypeConverter(typeof(TimestampModeConverter))]
+        [UnifiedSetting("googleTestAdapter.general.output.timestampMode")]
         public TimestampMode TimestampMode
         {
             get => _timestampMode;
@@ -49,6 +56,7 @@ namespace GoogleTestAdapter.VsPackage.OptionsPages
         [DisplayName(SettingsWrapper.OptionSeverityMode)]
         [Description(SettingsWrapper.OptionSeverityModeDescription)]
         [PropertyPageTypeConverter(typeof(SeverityModeConverter))]
+        [UnifiedSetting("googleTestAdapter.general.output.severityMode")]
         public SeverityMode SeverityMode
         {
             get => _severityMode;
@@ -60,6 +68,7 @@ namespace GoogleTestAdapter.VsPackage.OptionsPages
         [DisplayName(SettingsWrapper.OptionSummaryMode)]
         [Description(SettingsWrapper.OptionSummaryModeDescription)]
         [PropertyPageTypeConverter(typeof(SummaryModeConverter))]
+        [UnifiedSetting("googleTestAdapter.general.output.summaryMode")]
         public SummaryMode SummaryMode
         {
             get => _summaryMode;
@@ -70,6 +79,7 @@ namespace GoogleTestAdapter.VsPackage.OptionsPages
         [Category(SettingsWrapper.CategoryOutputName)]
         [DisplayName(SettingsWrapper.OptionPrefixOutputWithGta)]
         [Description(SettingsWrapper.OptionPrefixOutputWithGtaDescription)]
+        [UnifiedSetting("googleTestAdapter.general.output.prefixOutputWithGta")]
         public bool PrefixOutputWithGta
         {
             get => _prefixOutputWithGta;
@@ -84,6 +94,7 @@ namespace GoogleTestAdapter.VsPackage.OptionsPages
         [Category(SettingsWrapper.CategorySecurityName)]
         [DisplayName(SettingsWrapper.OptionSkipOriginCheck)]
         [Description(SettingsWrapper.OptionSkipOriginCheckDescription)]
+        [UnifiedSetting("googleTestAdapter.general.security.skipOriginCheck")]
         public bool SkipOriginCheck
         {
             get => _skipOriginCheck;

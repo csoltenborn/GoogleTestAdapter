@@ -36,19 +36,37 @@ namespace GoogleTestAdapter.Tests.Common
 
         public const string Tests_DebugX86 = SampleTestsBuildDir + @"Debug\Tests_gta.exe";
         public const string Tests_ReleaseX86 = SampleTestsBuildDir + @"Release\Tests_gta.exe";
-        public const string Tests_DebugX86_Gtest170 = SampleTestsBuildDir + @"Debug\Tests_1.7.0_gta.exe";
         public const string Tests_DebugX64 = SampleTestsBuildDir + @"Debug-x64\Tests_gta.exe";
         public const string Tests_ReleaseX64 = SampleTestsBuildDir + @"Release-x64\Tests_gta.exe";
         public const string Tests_ReleaseX64_Output = TestdataDir + @"Tests_gta_exe_output.txt";
         public const int NrOfTests = 109;
         public const int NrOfPassingTests = 53;
         public const int NrOfFailingTests = 56;
-        public const int NrOfGtest170CompatibleTests = 105;
 
         public static readonly string LoadTests_ReleaseX86 = Path.Combine(SampleTestsBuildDir, @"Release\LoadTests_gta.exe");
         public const string LoadTests_Generated = TestdataDir + @"LoadTests\GeneratedLoadTests_gta.exe";
 
         public static readonly string LongRunningTests_ReleaseX86 = Path.Combine(SampleTestsBuildDir, @"Release\LongRunningTests_gta.exe");
+
+        public const string Utf8Tests_DebugX86 = SampleTestsBuildDir + @"Debug\Utf8Tests_gta.exe";
+        public const string Utf8Tests_ReleaseX64 = SampleTestsBuildDir + @"Release-x64\Utf8Tests_gta.exe";
+
+        public const string FixtureTests_DebugX86 = SampleTestsBuildDir + @"Debug\FixtureTests_gta.exe";
+        public const string FixtureTests_ReleaseX64 = SampleTestsBuildDir + @"Release-x64\FixtureTests_gta.exe";
+
+        public const string BenchmarkTests_DebugX86 = SampleTestsBuildDir + @"Debug\BenchmarkTests_gta.exe";
+        public const string BenchmarkTests_ReleaseX64 = SampleTestsBuildDir + @"Release-x64\BenchmarkTests_gta.exe";
+
+        // the benchmarks of BenchmarkTests in the order Google Benchmark lists them
+        public const string CustomNameBenchmark = @"BM_Custom.name(1+2)*[3]{4}|^$\";
+
+        public static readonly string[] BenchmarksOfBenchmarkTests =
+        {
+            "BM_Simple", CustomNameBenchmark, "BM_Args/8", "BM_Args/64", "BM_NamedArgs/size:100/inserts:128",
+            "BM_Capture/answer", "BM_Template<int>", "MyFixture/FixtureMethod", "benchmarks::BM_InNamespace",
+            "BM_Threads/threads:2", "BM_RealTime/real_time", "BM_CountersAndLabel", "BM_Error", "BM_Skip", "BM_Hang",
+            "BM_Crash", "BM_AfterCrash"
+        };
 
         public const string CrashingTests_DebugX86 = SampleTestsBuildDir + @"Debug\CrashingTests_gta.exe";
         public const string CrashingTests_ReleaseX86 = SampleTestsBuildDir + @"Release\CrashingTests_gta.exe";
