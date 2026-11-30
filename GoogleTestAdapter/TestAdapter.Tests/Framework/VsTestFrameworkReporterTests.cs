@@ -28,6 +28,29 @@ namespace GoogleTestAdapter.TestAdapter.Framework
 
         [TestMethod]
         [TestCategory(Unit)]
+        public void ReportTestResults_TwoSecondTest_PreservesDurationAndTimestamps()
+        {
+            var duration = TimeSpan.FromMilliseconds(2003);
+            var result = new TestResult(TestDataCreator.ToTestCase("TestCaseName.TestName"))
+            {
+                Outcome = TestOutcome.Passed,
+                Duration = duration,
+                ComputerName = "My Computer"
+            };
+
+            var reporter = new VsTestFrameworkReporter(MockFrameworkHandle.Object, true, MockLogger.Object);
+            reporter.ReportTestResults(result.Yield());
+
+            MockFrameworkHandle.Verify(h => h.RecordResult(
+                It.Is<VsTestResult>(tr =>
+                    tr.Duration == duration
+                    && tr.StartTime != DateTimeOffset.MinValue
+                    && tr.EndTime != DateTimeOffset.MinValue
+                    && tr.EndTime - tr.StartTime == duration)), Times.Once);
+        }
+
+        [TestMethod]
+        [TestCategory(Unit)]
         public void ReportTestResults_FromVsTestConsole_StacktraceEndsWithoutNewline()
         {
             var errorStacktrace = "My stack trace";

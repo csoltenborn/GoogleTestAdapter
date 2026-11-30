@@ -81,12 +81,15 @@ namespace GoogleTestAdapter.TestAdapter
 
         public static VsTestResult ToVsTestResult(this TestResult testResult)
         {
+            DateTimeOffset endTime = DateTimeOffset.UtcNow;
             var result = new VsTestResult(ToVsTestCase(testResult.TestCase))
             {
                 Outcome = testResult.Outcome.ToVsTestOutcome(),
                 ComputerName = testResult.ComputerName,
                 DisplayName = testResult.DisplayName,
                 Duration = testResult.Duration,
+                StartTime = endTime - testResult.Duration,
+                EndTime = endTime,
                 ErrorMessage = testResult.ErrorMessage,
                 ErrorStackTrace = testResult.ErrorStackTrace
             };
